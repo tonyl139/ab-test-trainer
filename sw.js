@@ -1,5 +1,5 @@
 // Network-first service worker. Bump VERSION on every release.
-var VERSION = 'ab-v1';
+var VERSION = 'ab-v2';
 var FILES = ['./', 'index.html', 'app.css', 'app.js', 'data/cards.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

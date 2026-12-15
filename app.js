@@ -50,11 +50,12 @@
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2600); }
   var STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
   function stars(n, cls) { var h = ''; for (var i = 0; i < 3; i++) h += STAR.replace('<svg', '<svg class="' + (i < n ? 'on' : '') + '"' + (cls ? ' style="animation-delay:' + (300 + i * 140) + 'ms"' : '')); return h; }
-  function mins(n) { return Math.max(2, Math.round(n * 0.6)); }
+  function mins(n) { return Math.max(3, Math.round(n * 0.8)); }
+  function unitNew(u) { return C.units[u].cards.filter(function (c) { return !(S.cards[c.id] && S.cards[c.id].learnt); }); }
 
   // ---------- home ----------
   function nextUnit() {
-    for (var i = 0; i < ORDER.length; i++) if (!S.units[ORDER[i]] || !S.units[ORDER[i]].done) return ORDER[i];
+    for (var i = 0; i < ORDER.length; i++) if (unitNew(ORDER[i]).length) return ORDER[i];
     return null;
   }
   function renderHome() {
@@ -74,9 +75,9 @@
     } else {
       var u = nextUnit();
       if (u) {
-        var cnt = C.units[u].cards.length;
+        var cnt = C.units[u].cards.length, fresh = unitNew(u).length;
         $('goLabel').textContent = (learntCount() ? 'Continue: ' : 'Start: ') + C.units[u].title;
-        $('goSub').textContent = cnt + ' cards · about ' + mins(cnt * 2) + ' min';
+        $('goSub').textContent = (fresh < cnt ? fresh + ' new card' + (fresh === 1 ? '' : 's') : cnt + ' cards') + ' · about ' + mins(cnt) + ' min';
         go.onclick = function () { startUnit(u); };
       } else if (due.length) {
         $('goLabel').textContent = 'Review ' + Math.min(due.length, 10) + ' cards';
@@ -100,14 +101,14 @@
       h += '<section class="lesson"><h2>Lesson ' + (li + 3) + ' · ' + esc(l.title) + '</h2><div class="list">';
       l.units.forEach(function (u) {
         var unit = C.units[u], cnt = unit.cards.length, got = learntCount(unit.cards);
-        var st = S.units[u] || {}, done = st.done, circ = 2 * Math.PI * 17;
+        var st = S.units[u] || {}, fresh = cnt - got, done = !fresh, circ = 2 * Math.PI * 17;
         var off = circ * (1 - got / cnt);
         h += '<button class="unit" data-u="' + u + '">' +
           '<div class="ring' + (done ? ' complete' : '') + '"><svg viewBox="0 0 38 38"><circle class="bg" cx="19" cy="19" r="17"/>' +
           '<circle class="fg" cx="19" cy="19" r="17" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg>' +
           '<span>' + (done ? '✓' : (ORDER.indexOf(u) + 1)) + '</span></div>' +
           '<div class="unit-text"><div class="unit-title">' + esc(unit.title) + '</div>' +
-          '<div class="unit-meta">' + (done ? '<span class="stars">' + stars(st.stars || 0) + '</span>' : cnt + ' cards · ' + mins(cnt * 2) + ' min') + '</div></div>' +
+          '<div class="unit-meta">' + (done ? '<span class="stars">' + stars(st.stars || 0) + '</span>' : (got ? fresh + ' new card' + (fresh === 1 ? '' : 's') : cnt + ' cards') + ' · ' + mins(cnt) + ' min') + '</div></div>' +
           '<svg class="chev" viewBox="0 0 9 16"><path d="M1 1l7 7-7 7"/></svg></button>';
       });
       h += '</div></section>';
@@ -133,7 +134,8 @@
     var r = resumable();
     if (r && r.kind === 'unit' && r.unit === u) return openSession(r);
     var ids = C.units[u].cards.map(function (c) { return c.id; });
-    openSession({ kind: 'unit', unit: u, learn: ids, li: 0, queue: shuffle(ids), qTotal: ids.length, correct: 0, misses: {}, xp: 0, combo: 0 });
+    var fresh = unitNew(u).map(function (c) { return c.id; });
+    openSession({ kind: 'unit', unit: u, learn: fresh.length ? fresh : ids, li: 0, queue: shuffle(ids), qTotal: ids.length, correct: 0, misses: {}, xp: 0, combo: 0 });
   }
   function startReview(any) {
     var pool = any === true ? shuffle(ALL).slice(0, 10) : shuffle(dueCards()).slice(0, 10);
