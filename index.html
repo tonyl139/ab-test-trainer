@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="A/B Trainer">
+<title>A/B Trainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <h1>A/B Trainer</h1>
+    <div class="chips">
+      <span class="chip" id="streakChip" aria-label="Day streak">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 5 5.8 5 11a5 5 0 0 1-10 0c0-2.2 1-3.8 2.2-5 .2 1.7 1 2.8 2.3 3.2C11 8.6 11 5 12 2z"/></svg>
+        <b id="streakN">0</b>
+      </span>
+      <span class="chip xp" aria-label="Experience points"><b id="xpN">0</b>&nbsp;XP</span>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-row">
+        <div class="hero-pct" id="pct">0%</div>
+        <div class="hero-count" id="count">0 of 46 cards learnt</div>
+      </div>
+      <div class="bar big" aria-hidden="true"><i id="heroBar"></i></div>
+      <button class="btn primary" id="go"><span id="goLabel">Start</span><small id="goSub"></small></button>
+      <button class="btn secondary" id="review" hidden></button>
+    </section>
+    <div id="lessons"></div>
+    <p class="foot-note">Lessons 3–5 of Udacity's free A/B Testing course by Google. Lessons 1–2 (basics, ethics) skipped.</p>
+  </main>
+
+  <section id="session" hidden aria-modal="true" role="dialog">
+    <div class="s-top">
+      <button class="icon-btn" id="close" aria-label="Close and save">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="bar" aria-hidden="true"><i id="sBar"></i></div>
+      <span class="xp-pill" id="sXp">0 XP</span>
+    </div>
+    <div class="s-body" id="sBody"></div>
+    <div class="s-foot" id="sFoot"></div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="confetti" aria-hidden="true"></div>
+</div>
+<script src="data/cards.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
